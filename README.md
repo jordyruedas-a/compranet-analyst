@@ -65,8 +65,6 @@ The final step of this project is the creation of an interactive dashboard in **
 
 This dashboard utilizes the `compranet_limpio.csv` for granular filtering and the `kpis_compranet.csv` for high-level executive summaries. 
 
-**[🔗 Link to Live Power BI Dashboard]**  
-*Please insert your Power BI public link here when available.*
 
 ---
 
