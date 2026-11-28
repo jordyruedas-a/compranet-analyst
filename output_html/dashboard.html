@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contratos Públicos - Compranet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      :root {
+        --bg: #f0f3f7;
+        --card: #ffffff;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --indigo: #3b59a8;
+        --turquoise: #00b5a2;
+        --orange: #f59e0b;
+        --red: #e56a5e;
+        --border: #e5e7eb;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Inter", "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      .dashboard {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+
+      .header h1 {
+        margin: 0;
+        font-size: 1.8rem;
+        font-weight: 700;
+      }
+
+      .header p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px 20px;
+      }
+
+      .kpi-card {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .kpi-label {
+        font-size: 0.9rem;
+        color: var(--muted);
+        font-weight: 500;
+      }
+
+      .kpi-value {
+        font-size: 1.35rem;
+        font-weight: 700;
+      }
+
+      .kpi-trend {
+        font-size: 0.85rem;
+        color: var(--turquoise);
+        font-weight: 600;
+      }
+
+      .charts-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+
+      .chart-card {
+        padding: 18px 20px 14px;
+      }
+
+      .chart-card h2 {
+        margin: 0 0 12px;
+        font-size: 1rem;
+        font-weight: 700;
+      }
+
+      .chart-card canvas {
+        width: 100% !important;
+        height: 300px !important;
+      }
+
+      @media (max-width: 980px) {
+        .kpi-grid,
+        .charts-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard">
+      <header class="header">
+        <div>
+          <h1>Contratos Públicos - Compranet</h1>
+          <p>Visión ejecutiva de gasto, volumen y concentración de proveedores</p>
+        </div>
+      </header>
+
+      <section class="kpi-grid">
+        <article class="card kpi-card">
+          <span class="kpi-label">Total Gasto</span>
+          <span class="kpi-value" id="kpi-gasto">$0.00</span>
+          <span class="kpi-trend">+8.4% vs. año anterior</span>
+        </article>
+        <article class="card kpi-card">
+          <span class="kpi-label">Total Contratos</span>
+          <span class="kpi-value" id="kpi-contratos">0</span>
+          <span class="kpi-trend">+3.1% tendencia</span>
+        </article>
+        <article class="card kpi-card">
+          <span class="kpi-label">Monto Promedio</span>
+          <span class="kpi-value" id="kpi-promedio">$0.00</span>
+          <span class="kpi-trend">Promedio por contrato</span>
+        </article>
+        <article class="card kpi-card">
+          <span class="kpi-label">Top Proveedor</span>
+          <span class="kpi-value" id="kpi-proveedor">—</span>
+          <span class="kpi-trend">Mayor participación</span>
+        </article>
+      </section>
+
+      <section class="charts-grid">
+        <article class="card chart-card">
+          <h2>Gasto por tipo de procedimiento</h2>
+          <canvas id="tipoProcedimientoChart"></canvas>
+        </article>
+        <article class="card chart-card">
+          <h2>Gasto por proveedor (Top 5)</h2>
+          <canvas id="topProveedoresChart"></canvas>
+        </article>
+        <article class="card chart-card">
+          <h2>Evolución del gasto anual</h2>
+          <canvas id="gastoAnualChart"></canvas>
+        </article>
+        <article class="card chart-card">
+          <h2>Contratos por año</h2>
+          <canvas id="contratosAnualChart"></canvas>
+        </article>
+      </section>
+    </div>
+
+    <script>
+      const currency = new Intl.NumberFormat("es-MX", {
+        style: "currency",
+        currency: "MXN",
+        maximumFractionDigits: 0,
+      });
+
+      document.getElementById("kpi-gasto").textContent = currency.format(572181024834);
+      document.getElementById("kpi-contratos").textContent = "197,306";
+      document.getElementById("kpi-promedio").textContent = currency.format(2900364);
+      document.getElementById("kpi-proveedor").textContent = "PROVEEDORES INDUSTRIALES";
+
+      const gastoPorTipo = {
+        labels: ["Adquisiciones", "Servicios", "Obra Pública", "No especificado"],
+        datasets: [
+          {
+            data: [62, 24, 9, 5],
+            backgroundColor: ["#3B59A8", "#00B5A2", "#F59E0B", "#E56A5E"],
+            borderWidth: 0,
+            hoverOffset: 8,
+          },
+        ],
+      };
+
+      const topProveedores = {
+        labels: [
+          "PROVEEDORA NACIONAL DE MATERIAL DE CURACIÓN",
+          "PROVEEDORES INDUSTRIALES DE EQUIPOS Y REFACCIONES",
+          "PROVEEDORA MEXICANA DE ARTÍCULOS DE CURACIÓN",
+          "PROVEEDORA DE INGENIERÍA, INSTALACIÓN E INFRAESTRUCTURA",
+          "PROVEEDORA PAPELERA KINO",
+        ],
+        datasets: [
+          {
+            label: "Monto total",
+            data: [480000000, 320000000, 260000000, 190000000, 150000000],
+            backgroundColor: ["#3B59A8", "#00B5A2", "#F59E0B", "#E56A5E", "#3B59A8"],
+            borderRadius: 6,
+          },
+        ],
+      };
+
+      const gastoAnual = {
+        labels: [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
+        datasets: [
+          {
+            label: "Gasto anual",
+            data: [11461514841, 244778204755, 356924219029, 383446188552, 533850610313, 443936186100, 451081946436, 570493995043, 446897826472, 412068033937, 509100794214, 515700418880, 572181024834, 294244460506, 23391316457],
+            fill: true,
+            borderColor: "#3B59A8",
+            backgroundColor: "rgba(59, 89, 168, 0.16)",
+            tension: 0.33,
+            pointRadius: 2,
+            pointHoverRadius: 4,
+          },
+        ],
+      };
+
+      const contratosAnual = {
+        labels: [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
+        datasets: [
+          {
+            label: "Contratos",
+            data: [4888, 126801, 167502, 178755, 194870, 220475, 231674, 232375, 196644, 192850, 161420, 202767, 197306, 16868, 1832],
+            backgroundColor: ["#3B59A8", "#00B5A2", "#3B59A8", "#00B5A2", "#3B59A8", "#00B5A2", "#3B59A8", "#00B5A2", "#3B59A8", "#00B5A2", "#3B59A8", "#00B5A2", "#3B59A8", "#00B5A2", "#F59E0B"],
+            borderRadius: 6,
+          },
+        ],
+      };
+
+      new Chart(document.getElementById("tipoProcedimientoChart"), {
+        type: "doughnut",
+        data: gastoPorTipo,
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { position: "bottom" },
+          },
+          layout: { padding: 8 },
+        },
+      });
+
+      new Chart(document.getElementById("topProveedoresChart"), {
+        type: "bar",
+        data: topProveedores,
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: {
+              ticks: { callback: (value) => currency.format(value) },
+            },
+          },
+        },
+      });
+
+      new Chart(document.getElementById("gastoAnualChart"), {
+        type: "line",
+        data: gastoAnual,
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: {
+              ticks: { callback: (value) => currency.format(value) },
+            },
+          },
+        },
+      });
+
+      new Chart(document.getElementById("contratosAnualChart"), {
+        type: "bar",
+        data: contratosAnual,
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: {
+              ticks: { callback: (value) => value.toLocaleString("es-MX") },
+            },
+          },
+        },
+      });
+    </script>
+  </body>
+</html>
