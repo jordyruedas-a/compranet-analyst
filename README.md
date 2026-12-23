@@ -8,6 +8,19 @@
 
 ---
 
+
+<!-- demo -->
+## Así se ve
+
+Tablero ejecutivo de contratos públicos (`output_html/dashboard.html`): gasto total, número de contratos, monto promedio, principal proveedor y gráficas por procedimiento, proveedor y año.
+
+<img src="docs/media/01-dashboard.png" alt="Tablero de Compranet con KPIs y gráficas">
+
+Los KPIs que alimentan el tablero también se resumen en una sola imagen:
+
+<img src="graficos_kpis.png" alt="Gráficos de KPIs" width="720">
+<!-- /demo -->
+
 ## 📋 Executive Summary
 
 This project demonstrates a complete end-to-end data analysis workflow using real-world Mexican government procurement data from the **Compranet** historical system (2010–2022). 
