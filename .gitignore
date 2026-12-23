@@ -1,2 +1,5 @@
 python csv/
 .ipynb_checkpoints/
+.venv/
+instalacion.log
+node_modules/

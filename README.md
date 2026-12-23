@@ -117,3 +117,68 @@ This project was developed as part of a Data Science and Business Intelligence p
 
 ---
 
+<!-- instalador -->
+## Instalación en una PC nueva (sin Claude ni nada previo)
+
+1. Descarga el repositorio (`Code` → `Download ZIP`, descomprime) o clónalo con `git clone`.
+2. Haz doble clic en **`Instalar.bat`**.
+3. Espera a que termine: prepara el entorno (Python/Node y librerías si hacen falta) y deja el proyecto listo para usarse.
+
+Si algo falla, el instalador copia solo un **diagnóstico** al portapapeles (versión, sistema y registro de la instalación, sin datos personales). Pégalo en el chat para que te ayuden. El registro completo queda en `instalacion.log`.
+
+Requisitos: Windows 10/11 con internet. Todo lo demás lo instala el propio `Instalar.bat` (usa `winget`).
+
+<!-- readme-completo -->
+
+## Requisitos
+
+- Windows 10 u 11 con conexión a internet (para la primera instalación).
+- Python 3.10+ (el instalador lo pone si falta) y las librerías del proyecto en un entorno virtual `.venv`.
+
+## Uso
+
+Ejecuta `Iniciar.bat` y abre `analisis_compranet.ipynb`. El tablero está en `compranet-insight.pbix` (Power BI Desktop).
+
+## Cómo funciona (diagrama)
+
+```mermaid
+flowchart LR
+  A[(CSV historico Compranet)] --> B[Optimizacion de memoria pandas]
+  B --> C[KPIs]
+  C --> D[graficos_kpis.png / kpis_compranet.csv]
+  C --> E[Tablero Power BI]
+```
+
+## Estructura del repositorio
+
+```text
+├── output_html/
+│   └── dashboard.html
+├── .gitignore
+├── analisis_compranet.ipynb
+├── compranet-insight.pbix
+├── graficos_kpis.png
+├── Iniciar.bat
+├── Instalar.bat
+├── kpis_compranet.csv
+├── LICENSE
+└── README.md
+```
+
+## Pruebas
+
+Ejecutar el cuaderno completo; revisar que `kpis_compranet.csv` se regenere.
+
+## Solución de problemas
+
+- Si `Instalar.bat` falla, pega en el chat el diagnóstico que quedó en el portapapeles (o abre `instalacion.log`).
+- Vuelve a ejecutar `Instalar.bat`: es seguro repetirlo, no duplica nada.
+- El conjunto de datos original no se incluye por tamaño: descárgalo del portal de Compranet.
+
+## Diagnóstico
+
+El instalador guarda un registro en `instalacion.log` (versión de Windows, pasos y errores) y, si algo falla, lo copia al portapapeles listo para pegar. No incluye contraseñas ni datos personales.
+
+## Licencia
+
+MIT, ver [`LICENSE`](LICENSE).
